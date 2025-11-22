@@ -3,6 +3,7 @@ import { ThemedView } from "@/components/themed-view";
 import { Database } from "@/lib/database.types";
 import { supabase } from "@/lib/supabase";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { RealtimeChannel } from "@supabase/supabase-js";
 
 import { Image } from "expo-image";
 import React, { useEffect, useRef, useState } from "react";
@@ -34,7 +35,7 @@ export default function MessagesScreen() {
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [sending, setSending] = useState(false);
   const [newMessage, setNewMessage] = useState("");
-  const channelRef = useRef<any>(null);
+  const channelRef = useRef<RealtimeChannel | null>(null);
   const listRef = useRef<FlatList<MessageRow> | null>(null);
   useEffect(() => {
     fetchLikers();
@@ -55,7 +56,7 @@ export default function MessagesScreen() {
         .select("id")
         .eq("author", me.id);
 
-      const timelineIds = (timelines || []).map((t: any) => t.id);
+      const timelineIds = (timelines || []).map((t) => t.id);
       if (timelineIds.length === 0) {
         setLikers([]);
         return;
@@ -68,7 +69,7 @@ export default function MessagesScreen() {
         .in("timeline_id", timelineIds);
 
       let userIds = Array.from(
-        new Set((likes || []).map((l: any) => l.user_id)),
+        new Set((likes || []).map((l) => l.user_id)),
       );
       // exclude current user from likers list
       userIds = userIds.filter((id: string) => id !== me.id);
