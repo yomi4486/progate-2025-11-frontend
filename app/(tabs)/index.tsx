@@ -68,7 +68,7 @@ function RemoteSizedImage({
 
   if (height == null) return null;
 
-  const flattened = StyleSheet.flatten(cardStyles.card) as any;
+  const flattened = StyleSheet.flatten(cardStyles.card);
   const CARD_PADDING =
     typeof flattened?.padding === "number" ? flattened.padding : 16;
   const imageWidth = useCardPadding
@@ -134,7 +134,7 @@ function TimelineCard({
 
   function formatCreatedAt(val: string | Date | null | undefined) {
     if (!val) return "";
-    const d = new Date(val as any);
+    const d = new Date(val);
     if (isNaN(d.getTime())) return "";
     const mm = String(d.getMonth() + 1).padStart(2, "0");
     const dd = String(d.getDate()).padStart(2, "0");
@@ -143,7 +143,7 @@ function TimelineCard({
     return `${mm}/${dd} ${hh}:${min}`;
   }
 
-  const flattened = StyleSheet.flatten(cardStyles.card) as any;
+  const flattened = StyleSheet.flatten(cardStyles.card);
   const CARD_PADDING =
     typeof flattened?.padding === "number" ? flattened.padding : 16;
 
@@ -474,7 +474,7 @@ export default function HomeScreen() {
   const [modalInnerWidth, setModalInnerWidth] = useState<number | null>(null);
   const [checkingProfile, setCheckingProfile] = useState(false);
 
-  const _flattenedCard = StyleSheet.flatten(cardStyles.card) as any;
+  const _flattenedCard = StyleSheet.flatten(cardStyles.card);
   const CARD_PADDING =
     typeof _flattenedCard?.padding === "number" ? _flattenedCard.padding : 16;
   const EXTRA_PADDING = 16;

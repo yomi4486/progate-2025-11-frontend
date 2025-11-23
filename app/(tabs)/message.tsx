@@ -3,6 +3,7 @@ import { ThemedView } from "@/components/themed-view";
 import { Database } from "@/lib/database.types";
 import { supabase } from "@/lib/supabase";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { RealtimeChannel } from "@supabase/supabase-js";
 
 import { Image } from "expo-image";
 import React, { useEffect, useRef, useState } from "react";
@@ -34,7 +35,7 @@ export default function MessagesScreen() {
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [sending, setSending] = useState(false);
   const [newMessage, setNewMessage] = useState("");
-  const channelRef = useRef<any>(null);
+  const channelRef = useRef<RealtimeChannel | null>(null);
   const listRef = useRef<FlatList<MessageRow> | null>(null);
   useEffect(() => {
     fetchLikers();
@@ -55,7 +56,7 @@ export default function MessagesScreen() {
         .select("id")
         .eq("author", me.id);
 
-      const timelineIds = (timelines || []).map((t: any) => t.id);
+      const timelineIds = (timelines || []).map((t) => t.id);
       if (timelineIds.length === 0) {
         setLikers([]);
         return;
@@ -67,9 +68,7 @@ export default function MessagesScreen() {
         .select("user_id")
         .in("timeline_id", timelineIds);
 
-      let userIds = Array.from(
-        new Set((likes || []).map((l: any) => l.user_id)),
-      );
+      let userIds = Array.from(new Set((likes || []).map((l) => l.user_id)));
       // exclude current user from likers list
       userIds = userIds.filter((id: string) => id !== me.id);
       if (userIds.length === 0) {
@@ -239,10 +238,14 @@ export default function MessagesScreen() {
         >
           <View style={styles.chatHeader}>
             <Pressable onPress={closeChat}>
-              <ThemedText>閉じる</ThemedText>
+              <MaterialIcons name="chevron-left" size={24} color="#000000ff" />
             </Pressable>
+            <Image
+              source={{ uri: otherUser?.icon_url ?? undefined }}
+              style={[styles.avatar, { marginLeft: 12, height: 36, width: 36 }]}
+            />
             <ThemedText type="title">{otherUser?.name}</ThemedText>
-            <View style={{ width: 60 }} />
+            <View style={{ flex: 1 }} />
           </View>
           <FlatList
             ref={(r) => {
@@ -323,7 +326,7 @@ const styles = StyleSheet.create({
   chatContainer: { flex: 1, paddingTop: 40 },
   chatHeader: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "flex-start",
     alignItems: "center",
     paddingHorizontal: 12,
     paddingBottom: 8,
@@ -337,7 +340,7 @@ const styles = StyleSheet.create({
   },
   messageRowRight: {
     alignSelf: "flex-end",
-    backgroundColor: "#4f93ff",
+    backgroundColor: "#0a7ea4",
     padding: 8,
     borderRadius: 8,
     marginBottom: 6,
@@ -358,7 +361,7 @@ const styles = StyleSheet.create({
     borderColor: "#ddd",
   },
   sendButton: {
-    backgroundColor: "#2563eb",
+    backgroundColor: "#0a7ea4",
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 8,
