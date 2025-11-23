@@ -240,10 +240,16 @@ export default function MessagesScreen() {
         >
           <View style={styles.chatHeader}>
             <Pressable onPress={closeChat}>
-              <ThemedText>閉じる</ThemedText>
+              <MaterialIcons name="chevron-left" size={24} color="#000000ff" />
             </Pressable>
-            <ThemedText type="title">{otherUser?.name}</ThemedText>
-            <View style={{ width: 60 }} />
+            <Image
+              source={{ uri: otherUser?.icon_url ?? undefined }}
+              style={[styles.avatar, { marginLeft: 12, height: 36, width: 36 }]}
+            />
+            <ThemedText type="title">
+              {otherUser?.name}
+            </ThemedText>
+            <View style={{ flex: 1 }} />
           </View>
           <FlatList
             ref={(r) => {
@@ -324,7 +330,7 @@ const styles = StyleSheet.create({
   chatContainer: { flex: 1, paddingTop: 40 },
   chatHeader: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "flex-start",
     alignItems: "center",
     paddingHorizontal: 12,
     paddingBottom: 8,
@@ -338,7 +344,7 @@ const styles = StyleSheet.create({
   },
   messageRowRight: {
     alignSelf: "flex-end",
-    backgroundColor: "#4f93ff",
+    backgroundColor: "#0a7ea4",
     padding: 8,
     borderRadius: 8,
     marginBottom: 6,
@@ -359,7 +365,7 @@ const styles = StyleSheet.create({
     borderColor: "#ddd",
   },
   sendButton: {
-    backgroundColor: "#2563eb",
+    backgroundColor: "#0a7ea4",
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 8,
