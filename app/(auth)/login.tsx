@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import { Alert, Button, StyleSheet, Text, TextInput } from "react-native";
+import { Alert, Button, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -74,6 +74,7 @@ export default function LoginScreen() {
     <ThemedView style={styles.container}>
       <ThemedText type="title">ログイン</ThemedText>
       <Text style={styles.help}>メールでログインしましょう</Text>
+      <Text>メールアドレス</Text>
       <TextInput
         placeholder="you@example.com"
         value={email}
@@ -82,6 +83,8 @@ export default function LoginScreen() {
         autoCapitalize="none"
         style={styles.input}
       />
+      <View style={{ height: 16 }} />
+      <Text>パスワード</Text>
       <TextInput
         placeholder="password"
         value={password}
@@ -89,6 +92,7 @@ export default function LoginScreen() {
         secureTextEntry
         style={styles.input}
       />
+      <Text style={styles.help}>パスワードは6文字以上で入力</Text>
       <Button
         title={loading ? "処理中..." : "サインイン / サインアップ"}
         onPress={handleSignIn}
