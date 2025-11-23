@@ -121,8 +121,19 @@ export default function AccountScreen() {
           borderColor: "#eee",
         }}
       >
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <ThemedText type="subtitle" numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: 16, flex: 1, marginRight: 8 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <ThemedText
+            type="subtitle"
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            style={{ fontSize: 16, flex: 1, marginRight: 8 }}
+          >
             {p.title ?? "No Title"}
           </ThemedText>
           <ThemedText style={{ fontSize: 12, color: "#666" }}>
@@ -140,7 +151,13 @@ export default function AccountScreen() {
         {p.attachments && p.attachments.length > 0 && (
           <Image
             source={{ uri: p.attachments[0] }}
-            style={{ width: "100%", height: 120, borderRadius: 8, marginTop: 8, marginBottom: 8 }}
+            style={{
+              width: "100%",
+              height: 120,
+              borderRadius: 8,
+              marginTop: 8,
+              marginBottom: 8,
+            }}
           />
         )}
         <ThemedText style={{ fontSize: 14, color: "#666", marginTop: 4 }}>
@@ -244,7 +261,9 @@ export default function AccountScreen() {
                 あなたの投稿
               </ThemedText>
               {posts.length === 0 ? (
-                <ThemedText style={{ marginTop: 8 }}>まだ投稿がありません。</ThemedText>
+                <ThemedText style={{ marginTop: 8 }}>
+                  まだ投稿がありません。
+                </ThemedText>
               ) : (
                 <>
                   {/* 最新2件 */}
@@ -259,29 +278,51 @@ export default function AccountScreen() {
                         borderColor: "#eee",
                       }}
                     >
-                      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                        <ThemedText type="subtitle" numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: 16, flex: 1, marginRight: 8 }}>
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                        }}
+                      >
+                        <ThemedText
+                          type="subtitle"
+                          numberOfLines={1}
+                          ellipsizeMode="tail"
+                          style={{ fontSize: 16, flex: 1, marginRight: 8 }}
+                        >
                           {latest.title ?? "No Title"}
                         </ThemedText>
                         <ThemedText style={{ fontSize: 12, color: "#666" }}>
                           {latest.created_at
-                            ? new Date(latest.created_at).toLocaleString(undefined, {
-                                year: "numeric",
-                                month: "2-digit",
-                                day: "2-digit",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })
+                            ? new Date(latest.created_at).toLocaleString(
+                                undefined,
+                                {
+                                  year: "numeric",
+                                  month: "2-digit",
+                                  day: "2-digit",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                },
+                              )
                             : ""}
                         </ThemedText>
                       </View>
                       {latest.attachments && latest.attachments.length > 0 && (
                         <Image
                           source={{ uri: latest.attachments[0] }}
-                          style={{ width: "100%", height: 120, borderRadius: 8, marginTop: 8, marginBottom: 8 }}
+                          style={{
+                            width: "100%",
+                            height: 120,
+                            borderRadius: 8,
+                            marginTop: 8,
+                            marginBottom: 8,
+                          }}
                         />
                       )}
-                      <ThemedText style={{ fontSize: 14, color: "#666", marginTop: 4 }}>
+                      <ThemedText
+                        style={{ fontSize: 14, color: "#666", marginTop: 4 }}
+                      >
                         {latest.description}
                       </ThemedText>
                     </Pressable>
@@ -291,42 +332,123 @@ export default function AccountScreen() {
                   {posts.length > 1 && (
                     <View style={{ marginTop: 8 }}>
                       {!showMorePosts ? (
-                        <Pressable onPress={() => setShowMorePosts((s) => !s)} style={{ paddingVertical: 12, alignItems: "flex-end" }}>
-                          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
-                            <ThemedText style={{ fontSize: 14, color: "#666", marginRight: 6 }}>さらに表示</ThemedText>
-                            <MaterialIcons name="keyboard-arrow-down" size={20} color="#666" />
+                        <Pressable
+                          onPress={() => setShowMorePosts((s) => !s)}
+                          style={{
+                            paddingVertical: 12,
+                            alignItems: "flex-end",
+                          }}
+                        >
+                          <View
+                            style={{
+                              flexDirection: "row",
+                              alignItems: "center",
+                              justifyContent: "flex-end",
+                            }}
+                          >
+                            <ThemedText
+                              style={{
+                                fontSize: 14,
+                                color: "#666",
+                                marginRight: 6,
+                              }}
+                            >
+                              さらに表示
+                            </ThemedText>
+                            <MaterialIcons
+                              name="keyboard-arrow-down"
+                              size={20}
+                              color="#666"
+                            />
                           </View>
                         </Pressable>
                       ) : (
                         <>
-                          <Pressable onPress={() => setShowMorePosts(false)} style={{ paddingVertical: 8, alignItems: "flex-end" }}>
-                            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
-                              <ThemedText style={{ fontSize: 14, color: "#666", marginRight: 6 }}>閉じる</ThemedText>
-                              <MaterialIcons name="keyboard-arrow-up" size={18} color="#666" />
+                          <Pressable
+                            onPress={() => setShowMorePosts(false)}
+                            style={{
+                              paddingVertical: 8,
+                              alignItems: "flex-end",
+                            }}
+                          >
+                            <View
+                              style={{
+                                flexDirection: "row",
+                                alignItems: "center",
+                                justifyContent: "flex-end",
+                              }}
+                            >
+                              <ThemedText
+                                style={{
+                                  fontSize: 14,
+                                  color: "#666",
+                                  marginRight: 6,
+                                }}
+                              >
+                                閉じる
+                              </ThemedText>
+                              <MaterialIcons
+                                name="keyboard-arrow-up"
+                                size={18}
+                                color="#666"
+                              />
                             </View>
                           </Pressable>
                           {posts.slice(2).map((p) => (
                             <Pressable
                               key={p.id}
                               onPress={() => openPostModal(p)}
-                              style={{ paddingVertical: 12, borderBottomWidth: 1, borderColor: "#f0f0f0" }}
+                              style={{
+                                paddingVertical: 12,
+                                borderBottomWidth: 1,
+                                borderColor: "#f0f0f0",
+                              }}
                             >
-                              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                                <ThemedText numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: 15, flex: 1, marginRight: 8 }}>{p.title ?? "No Title"}</ThemedText>
-                                <ThemedText style={{ fontSize: 12, color: "#666" }}>
+                              <View
+                                style={{
+                                  flexDirection: "row",
+                                  justifyContent: "space-between",
+                                  alignItems: "center",
+                                }}
+                              >
+                                <ThemedText
+                                  numberOfLines={1}
+                                  ellipsizeMode="tail"
+                                  style={{
+                                    fontSize: 15,
+                                    flex: 1,
+                                    marginRight: 8,
+                                  }}
+                                >
+                                  {p.title ?? "No Title"}
+                                </ThemedText>
+                                <ThemedText
+                                  style={{ fontSize: 12, color: "#666" }}
+                                >
                                   {p.created_at
-                                    ? new Date(p.created_at).toLocaleString(undefined, {
-                                        year: "numeric",
-                                        month: "2-digit",
-                                        day: "2-digit",
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                      })
+                                    ? new Date(p.created_at).toLocaleString(
+                                        undefined,
+                                        {
+                                          year: "numeric",
+                                          month: "2-digit",
+                                          day: "2-digit",
+                                          hour: "2-digit",
+                                          minute: "2-digit",
+                                        },
+                                      )
                                     : ""}
                                 </ThemedText>
                               </View>
                               {p.attachments && p.attachments.length > 0 && (
-                                <Image source={{ uri: p.attachments[0] }} style={{ width: "100%", height: 90, borderRadius: 6, marginTop: 8 }} />
+                                <Image
+                                  source={{ uri: p.attachments[0] }}
+                                  style={{
+                                    width: "100%",
+                                    height: 90,
+                                    borderRadius: 6,
+                                    marginTop: 8,
+                                  }}
+                                />
                               )}
                             </Pressable>
                           ))}
@@ -344,7 +466,9 @@ export default function AccountScreen() {
                 いいねした投稿
               </ThemedText>
               {likedPosts.length === 0 ? (
-                <ThemedText style={{ marginTop: 8 }}>まだ「いいね」した投稿はありません。</ThemedText>
+                <ThemedText style={{ marginTop: 8 }}>
+                  まだ「いいね」した投稿はありません。
+                </ThemedText>
               ) : (
                 <>
                   {/* 最新2件 */}
@@ -359,29 +483,51 @@ export default function AccountScreen() {
                         borderColor: "#eee",
                       }}
                     >
-                      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                        <ThemedText type="subtitle" numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: 16, flex: 1, marginRight: 8 }}>
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                        }}
+                      >
+                        <ThemedText
+                          type="subtitle"
+                          numberOfLines={1}
+                          ellipsizeMode="tail"
+                          style={{ fontSize: 16, flex: 1, marginRight: 8 }}
+                        >
                           {latest.title ?? "No Title"}
                         </ThemedText>
                         <ThemedText style={{ fontSize: 12, color: "#666" }}>
                           {latest.created_at
-                            ? new Date(latest.created_at).toLocaleString(undefined, {
-                                year: "numeric",
-                                month: "2-digit",
-                                day: "2-digit",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })
+                            ? new Date(latest.created_at).toLocaleString(
+                                undefined,
+                                {
+                                  year: "numeric",
+                                  month: "2-digit",
+                                  day: "2-digit",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                },
+                              )
                             : ""}
                         </ThemedText>
                       </View>
                       {latest.attachments && latest.attachments.length > 0 && (
                         <Image
                           source={{ uri: latest.attachments[0] }}
-                          style={{ width: "100%", height: 120, borderRadius: 8, marginTop: 8, marginBottom: 8 }}
+                          style={{
+                            width: "100%",
+                            height: 120,
+                            borderRadius: 8,
+                            marginTop: 8,
+                            marginBottom: 8,
+                          }}
                         />
                       )}
-                      <ThemedText style={{ fontSize: 14, color: "#666", marginTop: 4 }}>
+                      <ThemedText
+                        style={{ fontSize: 14, color: "#666", marginTop: 4 }}
+                      >
                         {latest.description}
                       </ThemedText>
                     </Pressable>
@@ -391,42 +537,123 @@ export default function AccountScreen() {
                   {likedPosts.length > 1 && (
                     <View style={{ marginTop: 8 }}>
                       {!showMoreLikedPosts ? (
-                        <Pressable onPress={() => setShowMoreLikedPosts((s) => !s)} style={{ paddingVertical: 12, alignItems: "flex-end" }}>
-                          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
-                            <ThemedText style={{ fontSize: 14, color: "#666", marginRight: 6 }}>さらに表示</ThemedText>
-                            <MaterialIcons name="keyboard-arrow-down" size={20} color="#666" />
+                        <Pressable
+                          onPress={() => setShowMoreLikedPosts((s) => !s)}
+                          style={{
+                            paddingVertical: 12,
+                            alignItems: "flex-end",
+                          }}
+                        >
+                          <View
+                            style={{
+                              flexDirection: "row",
+                              alignItems: "center",
+                              justifyContent: "flex-end",
+                            }}
+                          >
+                            <ThemedText
+                              style={{
+                                fontSize: 14,
+                                color: "#666",
+                                marginRight: 6,
+                              }}
+                            >
+                              さらに表示
+                            </ThemedText>
+                            <MaterialIcons
+                              name="keyboard-arrow-down"
+                              size={20}
+                              color="#666"
+                            />
                           </View>
                         </Pressable>
                       ) : (
                         <>
-                          <Pressable onPress={() => setShowMoreLikedPosts(false)} style={{ paddingVertical: 8, alignItems: "flex-end" }}>
-                            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
-                              <ThemedText style={{ fontSize: 14, color: "#666", marginRight: 6 }}>閉じる</ThemedText>
-                              <MaterialIcons name="keyboard-arrow-up" size={18} color="#666" />
+                          <Pressable
+                            onPress={() => setShowMoreLikedPosts(false)}
+                            style={{
+                              paddingVertical: 8,
+                              alignItems: "flex-end",
+                            }}
+                          >
+                            <View
+                              style={{
+                                flexDirection: "row",
+                                alignItems: "center",
+                                justifyContent: "flex-end",
+                              }}
+                            >
+                              <ThemedText
+                                style={{
+                                  fontSize: 14,
+                                  color: "#666",
+                                  marginRight: 6,
+                                }}
+                              >
+                                閉じる
+                              </ThemedText>
+                              <MaterialIcons
+                                name="keyboard-arrow-up"
+                                size={18}
+                                color="#666"
+                              />
                             </View>
                           </Pressable>
                           {likedPosts.slice(2).map((p) => (
                             <Pressable
                               key={p.id}
                               onPress={() => openPostModal(p)}
-                              style={{ paddingVertical: 12, borderBottomWidth: 1, borderColor: "#f0f0f0" }}
+                              style={{
+                                paddingVertical: 12,
+                                borderBottomWidth: 1,
+                                borderColor: "#f0f0f0",
+                              }}
                             >
-                              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                                <ThemedText numberOfLines={1} ellipsizeMode="tail" style={{ fontSize: 15, flex: 1, marginRight: 8 }}>{p.title ?? "No Title"}</ThemedText>
-                                <ThemedText style={{ fontSize: 12, color: "#666" }}>
+                              <View
+                                style={{
+                                  flexDirection: "row",
+                                  justifyContent: "space-between",
+                                  alignItems: "center",
+                                }}
+                              >
+                                <ThemedText
+                                  numberOfLines={1}
+                                  ellipsizeMode="tail"
+                                  style={{
+                                    fontSize: 15,
+                                    flex: 1,
+                                    marginRight: 8,
+                                  }}
+                                >
+                                  {p.title ?? "No Title"}
+                                </ThemedText>
+                                <ThemedText
+                                  style={{ fontSize: 12, color: "#666" }}
+                                >
                                   {p.created_at
-                                    ? new Date(p.created_at).toLocaleString(undefined, {
-                                        year: "numeric",
-                                        month: "2-digit",
-                                        day: "2-digit",
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                      })
+                                    ? new Date(p.created_at).toLocaleString(
+                                        undefined,
+                                        {
+                                          year: "numeric",
+                                          month: "2-digit",
+                                          day: "2-digit",
+                                          hour: "2-digit",
+                                          minute: "2-digit",
+                                        },
+                                      )
                                     : ""}
                                 </ThemedText>
                               </View>
                               {p.attachments && p.attachments.length > 0 && (
-                                <Image source={{ uri: p.attachments[0] }} style={{ width: "100%", height: 90, borderRadius: 6, marginTop: 8 }} />
+                                <Image
+                                  source={{ uri: p.attachments[0] }}
+                                  style={{
+                                    width: "100%",
+                                    height: 90,
+                                    borderRadius: 6,
+                                    marginTop: 8,
+                                  }}
+                                />
                               )}
                             </Pressable>
                           ))}
@@ -440,44 +667,84 @@ export default function AccountScreen() {
           </ThemedView>
         )}
       </ParallaxScrollView>
-      
-        {/* 投稿詳細モーダル */}
-        <Modal visible={postModalVisible} animationType="slide" transparent={true} onRequestClose={closePostModal}>
-          <ThemedView style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 16 }}>
-            <ThemedView style={{ width: "100%", maxHeight: "90%", borderRadius: 8, padding: 16, backgroundColor: "#fff" }}>
-              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                <ThemedText type="title">{selectedPost?.title ?? "投稿"}</ThemedText>
-                <Pressable onPress={closePostModal} accessibilityRole="button">
-                  <MaterialIcons name="close" size={24} color="#333" />
-                </Pressable>
-              </View>
-              <ScrollView>
-                <View>
-                  {selectedPost?.attachments && selectedPost.attachments.length > 0 && (
+
+      {/* 投稿詳細モーダル */}
+      <Modal
+        visible={postModalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={closePostModal}
+      >
+        <ThemedView
+          style={{
+            flex: 1,
+            justifyContent: "center",
+            alignItems: "center",
+            padding: 16,
+          }}
+        >
+          <ThemedView
+            style={{
+              width: "100%",
+              maxHeight: "90%",
+              borderRadius: 8,
+              padding: 16,
+              backgroundColor: "#fff",
+            }}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 12,
+              }}
+            >
+              <ThemedText type="title">
+                {selectedPost?.title ?? "投稿"}
+              </ThemedText>
+              <Pressable onPress={closePostModal} accessibilityRole="button">
+                <MaterialIcons name="close" size={24} color="#333" />
+              </Pressable>
+            </View>
+            <ScrollView>
+              <View>
+                {selectedPost?.attachments &&
+                  selectedPost.attachments.length > 0 && (
                     // show first attachment if exists, use contain so full image is visible in modal
                     <Image
                       source={{ uri: selectedPost.attachments[0] }}
                       contentFit="contain"
-                      style={{ width: "100%", height: 400, borderRadius: 8, marginBottom: 12 }}
+                      style={{
+                        width: "100%",
+                        height: 400,
+                        borderRadius: 8,
+                        marginBottom: 12,
+                      }}
                     />
                   )}
-                  <ThemedText style={{ marginBottom: 8 }}>{selectedPost?.description ?? ""}</ThemedText>
-                  <ThemedText style={{ fontSize: 12, color: "#666" }}>
-                    {selectedPost?.created_at
-                      ? new Date(selectedPost.created_at).toLocaleString(undefined, {
+                <ThemedText style={{ marginBottom: 8 }}>
+                  {selectedPost?.description ?? ""}
+                </ThemedText>
+                <ThemedText style={{ fontSize: 12, color: "#666" }}>
+                  {selectedPost?.created_at
+                    ? new Date(selectedPost.created_at).toLocaleString(
+                        undefined,
+                        {
                           year: "numeric",
                           month: "2-digit",
                           day: "2-digit",
                           hour: "2-digit",
                           minute: "2-digit",
-                        })
-                      : ""}
-                  </ThemedText>
-                </View>
-              </ScrollView>
-            </ThemedView>
+                        },
+                      )
+                    : ""}
+                </ThemedText>
+              </View>
+            </ScrollView>
           </ThemedView>
-        </Modal>
+        </ThemedView>
+      </Modal>
     </ScrollView>
   );
 }
