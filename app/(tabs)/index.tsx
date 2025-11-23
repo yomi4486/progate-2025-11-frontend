@@ -389,7 +389,9 @@ export default function HomeScreen() {
           .select("id")
           .eq("id", user.id)
           .limit(1);
-        const exists = Array.isArray(profileData) ? profileData.length > 0 : !!profileData;
+        const exists = Array.isArray(profileData)
+          ? profileData.length > 0
+          : !!profileData;
         setNeedsProfile(!exists);
       } catch (e) {
         console.error("Failed re-check profile", e);
@@ -424,7 +426,9 @@ export default function HomeScreen() {
         .eq("id", user.id)
         .limit(1);
       if (profileError) throw profileError;
-      const exists = Array.isArray(profileData) ? profileData.length > 0 : !!profileData;
+      const exists = Array.isArray(profileData)
+        ? profileData.length > 0
+        : !!profileData;
       if (!exists) {
         // user authenticated but no profile row -> block UI and prompt to create profile
         setItems([]);
@@ -499,7 +503,7 @@ export default function HomeScreen() {
     console.log("swiped detected:", id, direction);
     const type = direction === "right" ? "like" : "skip";
     try {
-      if(direction === "right"){
+      if (direction === "right") {
         console.log("swipe is right, saving like");
         const {
           data: { user },
@@ -509,7 +513,8 @@ export default function HomeScreen() {
           .from("likes")
           .insert({ user_id: user.id, timeline_id: id, type });
         if (error) {
-          if (error.code !== "23505") console.error("スワイプ保存エラー", error);
+          if (error.code !== "23505")
+            console.error("スワイプ保存エラー", error);
         } else {
           console.log(`Saved ${type} for post ${id}`);
         }
@@ -517,7 +522,6 @@ export default function HomeScreen() {
     } catch (e) {
       console.error(e);
     }
-    
   };
 
   const handleCardLeft = (id: string) => {
@@ -623,262 +627,269 @@ export default function HomeScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: "#F7F9FB" }}>
       <ThemedView style={{ flex: 1, backgroundColor: "transparent" }}>
-      {checkingProfile && (
-        <View
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: 0,
-            bottom: 0,
-            zIndex: 2000,
-            backgroundColor: "rgba(0,0,0,0.45)",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <ActivityIndicator size="large" color="#fff" />
-        </View>
-      )}
-
-      {newPostBanner ? (
-        <ThemedView
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: insets.top + 8,
-            zIndex: 1100,
-            alignItems: "center",
-          }}
-        >
-          <ThemedView
+        {checkingProfile && (
+          <View
             style={{
-              paddingVertical: 8,
-              paddingHorizontal: 16,
-              borderRadius: 8,
-              backgroundColor: "rgba(0,0,0,0.7)",
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0,
+              zIndex: 2000,
+              backgroundColor: "rgba(0,0,0,0.45)",
+              justifyContent: "center",
+              alignItems: "center",
             }}
           >
-            <ThemedText style={{ color: "#fff" }}>{newPostBanner}</ThemedText>
-          </ThemedView>
-        </ThemedView>
-      ) : null}
-
-      <ParallaxScrollView
-        scrollEnabled={false}
-        headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-        headerImage={null}
-      >
-        <ThemedView
-          style={[
-            styles.titleContainer,
-            { paddingTop: insets.top, justifyContent: "space-between" },
-          ]}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <ThemedText type="title" style={{ marginRight: 8 }}>
-              タイムライン
-            </ThemedText>
-
-            {/* リロードアイコン */}
-            <Pressable onPress={fetchTimelines}>
-              <MaterialIcons name="refresh" size={24} color="#666" />
-            </Pressable>
+            <ActivityIndicator size="large" color="#fff" />
           </View>
-          <Pressable
-            onPress={() => router.push("/settings")}
-            accessibilityRole="button"
-          >
-            <MaterialIcons name="settings" size={24} color="#666" />
-          </Pressable>
-        </ThemedView>
+        )}
 
-        <ThemedView
-          style={[
-            styles.stepContainer,
-            styles.centerFill,
-            { paddingTop: 8 + insets.top, minHeight: 720 },
-          ]}
-        >
-          {loading ? (
-            <ActivityIndicator size="large" />
-          ) : (
-            <TimelineSwiper
-              items={items}
-              onSwipe={handleSwipe}
-              onCardLeftScreen={handleCardLeft}
-              onOpen={openPost}
-            />
-          )}
-        </ThemedView>
-      </ParallaxScrollView>
-
-      <FAB onPress={openCreate} />
-      <FloatingModal
-        visible={modalVisible}
-        onClose={closeCreate}
-        onSubmit={handleSubmit}
-      />
-
-      {/* Overlay buttons to indicate swipe meaning (left = skip, right = like) */}
-      <View
-        pointerEvents="box-none"
-        style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
-      >
-        {/* Left: skip (×) */}
-        <View
-          style={{
-            position: "absolute",
-            left: 0,
-            top: "50%",
-            transform: [{ translateX: -16 }],
-            zIndex: 2500,
-          }}
-        >
-          <Pressable
-            onPress={triggerSkip}
-            accessibilityRole="button"
-            accessibilityLabel="Skip"
-            style={{
-              width: 64,
-              height: 64,
-              justifyContent: "center",
-              alignItems: "center",
-              elevation: 4,
-            }}
-          >
-            <MaterialIcons name="close" size={36} color="#E74C3C" />
-          </Pressable>
-        </View>
-
-        {/* Right: like (heart) */}
-        <View
-          style={{
-            position: "absolute",
-            right: 0,
-            top: "50%",
-            transform: [{ translateX: 16 }],
-            zIndex: 2500,
-          }}
-        >
-          <Pressable
-            onPress={triggerLike}
-            accessibilityRole="button"
-            accessibilityLabel="Like"
-            style={{
-              width: 64,
-              height: 64,
-              justifyContent: "center",
-              alignItems: "center",
-              elevation: 4,
-            }}
-          >
-            <MaterialIcons name="favorite" size={34} color="#FF3366" />
-          </Pressable>
-        </View>
-      </View>
-
-      {needsProfile && (
-        <View
-          pointerEvents="auto"
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: 0,
-            bottom: 0,
-            zIndex: 3000,
-            backgroundColor: "rgba(0,0,0,0.6)",
-            justifyContent: "center",
-            alignItems: "center",
-            padding: 24,
-          }}
-        >
-          <ThemedText type="title" style={{ color: "#fff", marginBottom: 12 }}>
-            プロフィールが必要です
-          </ThemedText>
-          <ThemedText style={{ color: "#fff", textAlign: "center", marginBottom: 20 }}>
-            投稿を見るにはプロフィールの登録が必要です！
-          </ThemedText>
-          <Pressable
-            onPress={() => router.push("/settings")}
-            style={{
-              backgroundColor: "#fff",
-              paddingHorizontal: 18,
-              paddingVertical: 10,
-              borderRadius: 8,
-            }}
-          >
-            <ThemedText style={{ color: "#000" }}>プロフィールを設定する</ThemedText>
-          </Pressable>
-        </View>
-      )}
-
-      <Modal
-        visible={postModalVisible}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={closePost}
-      >
-        <ThemedView
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-            padding: CARD_PADDING + EXTRA_PADDING,
-          }}
-        >
+        {newPostBanner ? (
           <ThemedView
             style={{
-              width: "100%",
-              maxHeight: "90%",
-              borderRadius: 8,
-              padding: CARD_PADDING + EXTRA_PADDING,
-              backgroundColor: "#fff",
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: insets.top + 8,
+              zIndex: 1100,
+              alignItems: "center",
             }}
           >
-            <View
+            <ThemedView
               style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 12,
+                paddingVertical: 8,
+                paddingHorizontal: 16,
+                borderRadius: 8,
+                backgroundColor: "rgba(0,0,0,0.7)",
               }}
             >
-              <ThemedText type="title">
-                {selectedItem?.title ?? "投稿"}
+              <ThemedText style={{ color: "#fff" }}>{newPostBanner}</ThemedText>
+            </ThemedView>
+          </ThemedView>
+        ) : null}
+
+        <ParallaxScrollView
+          scrollEnabled={false}
+          headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
+          headerImage={null}
+        >
+          <ThemedView
+            style={[
+              styles.titleContainer,
+              { paddingTop: insets.top, justifyContent: "space-between" },
+            ]}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <ThemedText type="title" style={{ marginRight: 8 }}>
+                タイムライン
               </ThemedText>
-              <Pressable onPress={closePost} accessibilityRole="button">
-                <MaterialIcons name="close" size={24} color="#333" />
+
+              {/* リロードアイコン */}
+              <Pressable onPress={fetchTimelines}>
+                <MaterialIcons name="refresh" size={24} color="#666" />
               </Pressable>
             </View>
-            <ScrollView>
+            <Pressable
+              onPress={() => router.push("/settings")}
+              accessibilityRole="button"
+            >
+              <MaterialIcons name="settings" size={24} color="#666" />
+            </Pressable>
+          </ThemedView>
+
+          <ThemedView
+            style={[
+              styles.stepContainer,
+              styles.centerFill,
+              { paddingTop: 8 + insets.top, minHeight: 720 },
+            ]}
+          >
+            {loading ? (
+              <ActivityIndicator size="large" />
+            ) : (
+              <TimelineSwiper
+                items={items}
+                onSwipe={handleSwipe}
+                onCardLeftScreen={handleCardLeft}
+                onOpen={openPost}
+              />
+            )}
+          </ThemedView>
+        </ParallaxScrollView>
+
+        <FAB onPress={openCreate} />
+        <FloatingModal
+          visible={modalVisible}
+          onClose={closeCreate}
+          onSubmit={handleSubmit}
+        />
+
+        {/* Overlay buttons to indicate swipe meaning (left = skip, right = like) */}
+        <View
+          pointerEvents="box-none"
+          style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
+        >
+          {/* Left: skip (×) */}
+          <View
+            style={{
+              position: "absolute",
+              left: 0,
+              top: "50%",
+              transform: [{ translateX: -16 }],
+              zIndex: 2500,
+            }}
+          >
+            <Pressable
+              onPress={triggerSkip}
+              accessibilityRole="button"
+              accessibilityLabel="Skip"
+              style={{
+                width: 64,
+                height: 64,
+                justifyContent: "center",
+                alignItems: "center",
+                elevation: 4,
+              }}
+            >
+              <MaterialIcons name="close" size={36} color="#E74C3C" />
+            </Pressable>
+          </View>
+
+          {/* Right: like (heart) */}
+          <View
+            style={{
+              position: "absolute",
+              right: 0,
+              top: "50%",
+              transform: [{ translateX: 16 }],
+              zIndex: 2500,
+            }}
+          >
+            <Pressable
+              onPress={triggerLike}
+              accessibilityRole="button"
+              accessibilityLabel="Like"
+              style={{
+                width: 64,
+                height: 64,
+                justifyContent: "center",
+                alignItems: "center",
+                elevation: 4,
+              }}
+            >
+              <MaterialIcons name="favorite" size={34} color="#FF3366" />
+            </Pressable>
+          </View>
+        </View>
+
+        {needsProfile && (
+          <View
+            pointerEvents="auto"
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0,
+              zIndex: 3000,
+              backgroundColor: "rgba(0,0,0,0.6)",
+              justifyContent: "center",
+              alignItems: "center",
+              padding: 24,
+            }}
+          >
+            <ThemedText
+              type="title"
+              style={{ color: "#fff", marginBottom: 12 }}
+            >
+              プロフィールが必要です
+            </ThemedText>
+            <ThemedText
+              style={{ color: "#fff", textAlign: "center", marginBottom: 20 }}
+            >
+              投稿を見るにはプロフィールの登録が必要です！
+            </ThemedText>
+            <Pressable
+              onPress={() => router.push("/settings")}
+              style={{
+                backgroundColor: "#fff",
+                paddingHorizontal: 18,
+                paddingVertical: 10,
+                borderRadius: 8,
+              }}
+            >
+              <ThemedText style={{ color: "#000" }}>
+                プロフィールを設定する
+              </ThemedText>
+            </Pressable>
+          </View>
+        )}
+
+        <Modal
+          visible={postModalVisible}
+          animationType="slide"
+          transparent={true}
+          onRequestClose={closePost}
+        >
+          <ThemedView
+            style={{
+              flex: 1,
+              justifyContent: "center",
+              alignItems: "center",
+              padding: CARD_PADDING + EXTRA_PADDING,
+            }}
+          >
+            <ThemedView
+              style={{
+                width: "100%",
+                maxHeight: "90%",
+                borderRadius: 8,
+                padding: CARD_PADDING + EXTRA_PADDING,
+                backgroundColor: "#fff",
+              }}
+            >
               <View
-                onLayout={(e) => {
-                  const w = e.nativeEvent.layout.width;
-                  if (!modalInnerWidth) setModalInnerWidth(w);
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 12,
                 }}
               >
-                {selectedItem?.attachments &&
-                  selectedItem.attachments.length > 0 &&
-                  modalInnerWidth != null && (
-                    <RemoteSizedImage
-                      uri={selectedItem.attachments[0]}
-                      containerWidth={modalInnerWidth}
-                      maxHeight={Math.round(windowHeight * 0.8)}
-                      contain={true}
-                      useCardPadding={false}
-                    />
-                  )}
-
-                <ThemedText>{selectedItem?.description ?? ""}</ThemedText>
+                <ThemedText type="title">
+                  {selectedItem?.title ?? "投稿"}
+                </ThemedText>
+                <Pressable onPress={closePost} accessibilityRole="button">
+                  <MaterialIcons name="close" size={24} color="#333" />
+                </Pressable>
               </View>
-            </ScrollView>
+              <ScrollView>
+                <View
+                  onLayout={(e) => {
+                    const w = e.nativeEvent.layout.width;
+                    if (!modalInnerWidth) setModalInnerWidth(w);
+                  }}
+                >
+                  {selectedItem?.attachments &&
+                    selectedItem.attachments.length > 0 &&
+                    modalInnerWidth != null && (
+                      <RemoteSizedImage
+                        uri={selectedItem.attachments[0]}
+                        containerWidth={modalInnerWidth}
+                        maxHeight={Math.round(windowHeight * 0.8)}
+                        contain={true}
+                        useCardPadding={false}
+                      />
+                    )}
+
+                  <ThemedText>{selectedItem?.description ?? ""}</ThemedText>
+                </View>
+              </ScrollView>
+            </ThemedView>
           </ThemedView>
-        </ThemedView>
-      </Modal>
-    </ThemedView>
+        </Modal>
+      </ThemedView>
     </View>
   );
 }
