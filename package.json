@@ -18,7 +18,7 @@
     "@react-navigation/bottom-tabs": "^7.4.0",
     "@react-navigation/elements": "^2.6.3",
     "@react-navigation/native": "^7.1.8",
-    "@react-spring/native": "^10.0.3",
+    "@react-spring/native": "^9.5.5",
     "@rneui/themed": "4.0.0-rc.8",
     "@supabase/supabase-js": "^2.58.5",
     "expo": "~54.0.23",
@@ -50,6 +50,7 @@
     "@types/react": "~19.1.0",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~10.0.0",
+    "expo-module-scripts": "^5.0.7",
     "prettier": "^3.6.2",
     "typescript": "~5.9.2"
   },
