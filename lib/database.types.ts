@@ -64,6 +64,13 @@ export type Database = {
             referencedRelation: "timelines";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "likes_user_id_fkey1";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
         ];
       };
       messages: {
@@ -128,6 +135,42 @@ export type Database = {
           name?: string;
         };
         Relationships: [];
+      };
+      tags_index: {
+        Row: {
+          created_at: string;
+          id: string;
+          tag: string;
+          timeline: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          tag: string;
+          timeline?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          tag?: string;
+          timeline?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tags_index_tag_fkey";
+            columns: ["tag"];
+            isOneToOne: false;
+            referencedRelation: "tags";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tags_index_timeline_fkey";
+            columns: ["timeline"];
+            isOneToOne: false;
+            referencedRelation: "timelines";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       timelines: {
         Row: {

@@ -1,3 +1,4 @@
+import { useIsFocused } from "@react-navigation/native";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -368,6 +369,38 @@ export default function HomeScreen() {
   const { height: windowHeight } = useWindowDimensions();
   const [items, setItems] = useState<TimelineItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [needsProfile, setNeedsProfile] = useState(false);
+  const isFocused = useIsFocused();
+
+  // If user returns to this screen after editing profile, re-check profile existence
+  useEffect(() => {
+    if (!isFocused) return;
+    (async () => {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) {
+          setNeedsProfile(false);
+          return;
+        }
+        const { data: profileData } = await supabase
+          .from("users")
+          .select("id")
+          .eq("id", user.id)
+          .limit(1);
+        const exists = Array.isArray(profileData)
+          ? profileData.length > 0
+          : !!profileData;
+        setNeedsProfile(!exists);
+      } catch (e) {
+        console.error("Failed re-check profile", e);
+      }
+    })();
+  }, [isFocused]);
+
+  // When focus returns and profile exists (i.e. needsProfile === false), reload timelines
+  /* re-check and reload handled after fetchTimelines declaration to avoid TDZ */
   const [newPostBanner, setNewPostBanner] = useState<string | null>(null);
 
   const fetchTimelines = useCallback(async () => {
@@ -376,7 +409,6 @@ export default function HomeScreen() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-
       if (!user) {
         const { data, error } = await supabase
           .from("timelines")
@@ -384,6 +416,23 @@ export default function HomeScreen() {
           .order("created_at", { ascending: false });
         if (error) throw error;
         setItems((data as unknown as TimelineItem[]) || []);
+        setNeedsProfile(false);
+        return;
+      }
+      // if user exists, verify profile row exists in `users` table
+      const { data: profileData, error: profileError } = await supabase
+        .from("users")
+        .select("id")
+        .eq("id", user.id)
+        .limit(1);
+      if (profileError) throw profileError;
+      const exists = Array.isArray(profileData)
+        ? profileData.length > 0
+        : !!profileData;
+      if (!exists) {
+        // user authenticated but no profile row -> block UI and prompt to create profile
+        setItems([]);
+        setNeedsProfile(true);
         return;
       }
 
@@ -414,6 +463,13 @@ export default function HomeScreen() {
   useEffect(() => {
     fetchTimelines();
   }, [fetchTimelines]);
+
+  // When focus returns and profile exists (i.e. needsProfile === false), reload timelines
+  useEffect(() => {
+    if (isFocused && !needsProfile) {
+      fetchTimelines();
+    }
+  }, [isFocused, needsProfile, fetchTimelines]);
 
   useEffect(() => {
     const channel = supabase
@@ -447,17 +503,21 @@ export default function HomeScreen() {
     console.log("swiped detected:", id, direction);
     const type = direction === "right" ? "like" : "skip";
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) return;
-      const { error } = await supabase
-        .from("likes")
-        .insert({ user_id: user.id, timeline_id: id, type });
-      if (error) {
-        if (error.code !== "23505") console.error("スワイプ保存エラー", error);
-      } else {
-        console.log(`Saved ${type} for post ${id}`);
+      if (direction === "right") {
+        console.log("swipe is right, saving like");
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) return;
+        const { error } = await supabase
+          .from("likes")
+          .insert({ user_id: user.id, timeline_id: id, type });
+        if (error) {
+          if (error.code !== "23505")
+            console.error("スワイプ保存エラー", error);
+        } else {
+          console.log(`Saved ${type} for post ${id}`);
+        }
       }
     } catch (e) {
       console.error(e);
@@ -466,6 +526,29 @@ export default function HomeScreen() {
 
   const handleCardLeft = (id: string) => {
     console.log("card left screen completely", id);
+  };
+
+  // Programmatic skip/like from overlay buttons
+  const triggerLike = async () => {
+    if (items.length === 0) return;
+    const id = items[0].id;
+    try {
+      await handleSwipe(id, "right");
+    } catch (e) {
+      console.error("triggerLike error", e);
+    }
+    setItems((prev) => prev.filter((x) => x.id !== id));
+  };
+
+  const triggerSkip = async () => {
+    if (items.length === 0) return;
+    const id = items[0].id;
+    try {
+      await handleSwipe(id, "left");
+    } catch (e) {
+      console.error("triggerSkip error", e);
+    }
+    setItems((prev) => prev.filter((x) => x.id !== id));
   };
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -542,168 +625,271 @@ export default function HomeScreen() {
   };
 
   return (
-    <ThemedView style={{ flex: 1 }}>
-      {checkingProfile && (
-        <View
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: 0,
-            bottom: 0,
-            zIndex: 2000,
-            backgroundColor: "rgba(0,0,0,0.45)",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <ActivityIndicator size="large" color="#fff" />
-        </View>
-      )}
-
-      {newPostBanner ? (
-        <ThemedView
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: insets.top + 8,
-            zIndex: 1100,
-            alignItems: "center",
-          }}
-        >
-          <ThemedView
+    <View style={{ flex: 1, backgroundColor: "#F7F9FB" }}>
+      <ThemedView style={{ flex: 1, backgroundColor: "transparent" }}>
+        {checkingProfile && (
+          <View
             style={{
-              paddingVertical: 8,
-              paddingHorizontal: 16,
-              borderRadius: 8,
-              backgroundColor: "rgba(0,0,0,0.7)",
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0,
+              zIndex: 2000,
+              backgroundColor: "rgba(0,0,0,0.45)",
+              justifyContent: "center",
+              alignItems: "center",
             }}
           >
-            <ThemedText style={{ color: "#fff" }}>{newPostBanner}</ThemedText>
-          </ThemedView>
-        </ThemedView>
-      ) : null}
-
-      <ParallaxScrollView
-        scrollEnabled={false}
-        headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-        headerImage={null}
-      >
-        <ThemedView
-          style={[
-            styles.titleContainer,
-            { paddingTop: insets.top, justifyContent: "space-between" },
-          ]}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <ThemedText type="title" style={{ marginRight: 8 }}>
-              タイムライン
-            </ThemedText>
-
-            {/* リロードアイコン */}
-            <Pressable onPress={fetchTimelines}>
-              <MaterialIcons name="refresh" size={24} color="#666" />
-            </Pressable>
+            <ActivityIndicator size="large" color="#fff" />
           </View>
-          <Pressable
-            onPress={() => router.push("/settings")}
-            accessibilityRole="button"
-          >
-            <MaterialIcons name="settings" size={24} color="#666" />
-          </Pressable>
-        </ThemedView>
+        )}
 
-        <ThemedView
-          style={[
-            styles.stepContainer,
-            styles.centerFill,
-            { paddingTop: 8 + insets.top, minHeight: 720 },
-          ]}
-        >
-          {loading ? (
-            <ActivityIndicator size="large" />
-          ) : (
-            <TimelineSwiper
-              items={items}
-              onSwipe={handleSwipe}
-              onCardLeftScreen={handleCardLeft}
-              onOpen={openPost}
-            />
-          )}
-        </ThemedView>
-      </ParallaxScrollView>
-
-      <FAB onPress={openCreate} />
-      <FloatingModal
-        visible={modalVisible}
-        onClose={closeCreate}
-        onSubmit={handleSubmit}
-      />
-
-      <Modal
-        visible={postModalVisible}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={closePost}
-      >
-        <ThemedView
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-            padding: CARD_PADDING + EXTRA_PADDING,
-          }}
-        >
+        {newPostBanner ? (
           <ThemedView
             style={{
-              width: "100%",
-              maxHeight: "90%",
-              borderRadius: 8,
-              padding: CARD_PADDING + EXTRA_PADDING,
-              backgroundColor: "#fff",
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: insets.top + 8,
+              zIndex: 1100,
+              alignItems: "center",
             }}
           >
-            <View
+            <ThemedView
               style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 12,
+                paddingVertical: 8,
+                paddingHorizontal: 16,
+                borderRadius: 8,
+                backgroundColor: "rgba(0,0,0,0.7)",
               }}
             >
-              <ThemedText type="title">
-                {selectedItem?.title ?? "投稿"}
+              <ThemedText style={{ color: "#fff" }}>{newPostBanner}</ThemedText>
+            </ThemedView>
+          </ThemedView>
+        ) : null}
+
+        <ParallaxScrollView
+          scrollEnabled={false}
+          headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
+          headerImage={null}
+        >
+          <ThemedView
+            style={[
+              styles.titleContainer,
+              { paddingTop: insets.top, justifyContent: "space-between" },
+            ]}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <ThemedText type="title" style={{ marginRight: 8 }}>
+                タイムライン
               </ThemedText>
-              <Pressable onPress={closePost} accessibilityRole="button">
-                <MaterialIcons name="close" size={24} color="#333" />
+
+              {/* リロードアイコン */}
+              <Pressable onPress={fetchTimelines}>
+                <MaterialIcons name="refresh" size={24} color="#666" />
               </Pressable>
             </View>
-            <ScrollView>
+            <Pressable
+              onPress={() => router.push("/settings")}
+              accessibilityRole="button"
+            >
+              <MaterialIcons name="settings" size={24} color="#666" />
+            </Pressable>
+          </ThemedView>
+
+          <ThemedView
+            style={[
+              styles.stepContainer,
+              styles.centerFill,
+              { paddingTop: 8 + insets.top, minHeight: 720 },
+            ]}
+          >
+            {loading ? (
+              <ActivityIndicator size="large" />
+            ) : (
+              <TimelineSwiper
+                items={items}
+                onSwipe={handleSwipe}
+                onCardLeftScreen={handleCardLeft}
+                onOpen={openPost}
+              />
+            )}
+          </ThemedView>
+        </ParallaxScrollView>
+
+        <FAB onPress={openCreate} />
+        <FloatingModal
+          visible={modalVisible}
+          onClose={closeCreate}
+          onSubmit={handleSubmit}
+        />
+
+        {/* Overlay buttons to indicate swipe meaning (left = skip, right = like) */}
+        <View
+          pointerEvents="box-none"
+          style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
+        >
+          {/* Left: skip (×) */}
+          <View
+            style={{
+              position: "absolute",
+              left: 0,
+              top: "50%",
+              transform: [{ translateX: -16 }],
+              zIndex: 2500,
+            }}
+          >
+            <Pressable
+              onPress={triggerSkip}
+              accessibilityRole="button"
+              accessibilityLabel="Skip"
+              style={{
+                width: 64,
+                height: 64,
+                justifyContent: "center",
+                alignItems: "center",
+                elevation: 4,
+              }}
+            >
+              <MaterialIcons name="close" size={36} color="#E74C3C" />
+            </Pressable>
+          </View>
+
+          {/* Right: like (heart) */}
+          <View
+            style={{
+              position: "absolute",
+              right: 0,
+              top: "50%",
+              transform: [{ translateX: 16 }],
+              zIndex: 2500,
+            }}
+          >
+            <Pressable
+              onPress={triggerLike}
+              accessibilityRole="button"
+              accessibilityLabel="Like"
+              style={{
+                width: 64,
+                height: 64,
+                justifyContent: "center",
+                alignItems: "center",
+                elevation: 4,
+              }}
+            >
+              <MaterialIcons name="favorite" size={34} color="#FF3366" />
+            </Pressable>
+          </View>
+        </View>
+
+        {needsProfile && (
+          <View
+            pointerEvents="auto"
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0,
+              zIndex: 3000,
+              backgroundColor: "rgba(0,0,0,0.6)",
+              justifyContent: "center",
+              alignItems: "center",
+              padding: 24,
+            }}
+          >
+            <ThemedText
+              type="title"
+              style={{ color: "#fff", marginBottom: 12 }}
+            >
+              プロフィールが必要です
+            </ThemedText>
+            <ThemedText
+              style={{ color: "#fff", textAlign: "center", marginBottom: 20 }}
+            >
+              投稿を見るにはプロフィールの登録が必要です！
+            </ThemedText>
+            <Pressable
+              onPress={() => router.push("/settings")}
+              style={{
+                backgroundColor: "#fff",
+                paddingHorizontal: 18,
+                paddingVertical: 10,
+                borderRadius: 8,
+              }}
+            >
+              <ThemedText style={{ color: "#000" }}>
+                プロフィールを設定する
+              </ThemedText>
+            </Pressable>
+          </View>
+        )}
+
+        <Modal
+          visible={postModalVisible}
+          animationType="slide"
+          transparent={true}
+          onRequestClose={closePost}
+        >
+          <ThemedView
+            style={{
+              flex: 1,
+              justifyContent: "center",
+              alignItems: "center",
+              padding: CARD_PADDING + EXTRA_PADDING,
+            }}
+          >
+            <ThemedView
+              style={{
+                width: "100%",
+                maxHeight: "90%",
+                borderRadius: 8,
+                padding: CARD_PADDING + EXTRA_PADDING,
+                backgroundColor: "#fff",
+              }}
+            >
               <View
-                onLayout={(e) => {
-                  const w = e.nativeEvent.layout.width;
-                  if (!modalInnerWidth) setModalInnerWidth(w);
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 12,
                 }}
               >
-                {selectedItem?.attachments &&
-                  selectedItem.attachments.length > 0 &&
-                  modalInnerWidth != null && (
-                    <RemoteSizedImage
-                      uri={selectedItem.attachments[0]}
-                      containerWidth={modalInnerWidth}
-                      maxHeight={Math.round(windowHeight * 0.8)}
-                      contain={true}
-                      useCardPadding={false}
-                    />
-                  )}
-
-                <ThemedText>{selectedItem?.description ?? ""}</ThemedText>
+                <ThemedText type="title">
+                  {selectedItem?.title ?? "投稿"}
+                </ThemedText>
+                <Pressable onPress={closePost} accessibilityRole="button">
+                  <MaterialIcons name="close" size={24} color="#333" />
+                </Pressable>
               </View>
-            </ScrollView>
+              <ScrollView>
+                <View
+                  onLayout={(e) => {
+                    const w = e.nativeEvent.layout.width;
+                    if (!modalInnerWidth) setModalInnerWidth(w);
+                  }}
+                >
+                  {selectedItem?.attachments &&
+                    selectedItem.attachments.length > 0 &&
+                    modalInnerWidth != null && (
+                      <RemoteSizedImage
+                        uri={selectedItem.attachments[0]}
+                        containerWidth={modalInnerWidth}
+                        maxHeight={Math.round(windowHeight * 0.8)}
+                        contain={true}
+                        useCardPadding={false}
+                      />
+                    )}
+
+                  <ThemedText>{selectedItem?.description ?? ""}</ThemedText>
+                </View>
+              </ScrollView>
+            </ThemedView>
           </ThemedView>
-        </ThemedView>
-      </Modal>
-    </ThemedView>
+        </Modal>
+      </ThemedView>
+    </View>
   );
 }

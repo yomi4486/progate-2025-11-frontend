@@ -65,8 +65,6 @@ export default function SettingsScreen() {
         if (e instanceof PostgrestError && e["code"] == "PGRST116" && mounted) {
           // undefined table 'users'
           console.log("users table does not exist yet");
-        } else {
-          console.error(e);
         }
       }
     })();
