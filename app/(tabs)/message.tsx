@@ -50,33 +50,42 @@ export default function MessagesScreen() {
       if (!me) return;
       setCurrentUserId(me.id);
 
-      // 1) get timelines authored by me
+      // 1) get timelines authored by me (to collect likers)
       const { data: timelines } = await supabase
         .from("timelines")
         .select("id")
         .eq("author", me.id);
 
       const timelineIds = (timelines || []).map((t) => t.id);
-      if (timelineIds.length === 0) {
-        setLikers([]);
-        return;
+
+      // 2) get likes for those timelines (if any)
+      let likerIds: string[] = [];
+      if (timelineIds.length > 0) {
+        const { data: likes } = await supabase
+          .from("likes")
+          .select("user_id")
+          .in("timeline_id", timelineIds);
+        likerIds = (likes || []).map((l) => l.user_id);
       }
 
-      // 2) get likes for those timelines
-      const { data: likes } = await supabase
-        .from("likes")
-        .select("user_id")
-        .in("timeline_id", timelineIds);
+      // 3) get users who have sent messages TO me (so I can see incoming chats even without a like)
+      const { data: incomingMsgs } = await supabase
+        .from("messages")
+        .select("author")
+        .eq("to_user", me.id);
+      const senderIds = (incomingMsgs || []).map((m) => m.author);
 
-      let userIds = Array.from(new Set((likes || []).map((l) => l.user_id)));
-      // exclude current user from likers list
-      userIds = userIds.filter((id: string) => id !== me.id);
+      // Combine and dedupe ids, exclude myself
+      let userIds = Array.from(new Set([...likerIds, ...senderIds])).filter(
+        (id) => id && id !== me.id,
+      );
+
       if (userIds.length === 0) {
         setLikers([]);
         return;
       }
 
-      // 3) fetch users info
+      // 4) fetch users info for combined ids
       const { data: users } = await supabase
         .from("users")
         .select("id, name, icon_url")
@@ -221,7 +230,7 @@ export default function MessagesScreen() {
           )}
           ListEmptyComponent={
             <ThemedText style={{ textAlign: "center", marginTop: 20 }}>
-              まだいいねがありません。
+              まだ連絡相手がいません。
             </ThemedText>
           }
           refreshControl={
