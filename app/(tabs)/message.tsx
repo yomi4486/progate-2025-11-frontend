@@ -68,9 +68,7 @@ export default function MessagesScreen() {
         .select("user_id")
         .in("timeline_id", timelineIds);
 
-      let userIds = Array.from(
-        new Set((likes || []).map((l) => l.user_id)),
-      );
+      let userIds = Array.from(new Set((likes || []).map((l) => l.user_id)));
       // exclude current user from likers list
       userIds = userIds.filter((id: string) => id !== me.id);
       if (userIds.length === 0) {
@@ -246,9 +244,7 @@ export default function MessagesScreen() {
               source={{ uri: otherUser?.icon_url ?? undefined }}
               style={[styles.avatar, { marginLeft: 12, height: 36, width: 36 }]}
             />
-            <ThemedText type="title">
-              {otherUser?.name}
-            </ThemedText>
+            <ThemedText type="title">{otherUser?.name}</ThemedText>
             <View style={{ flex: 1 }} />
           </View>
           <FlatList
