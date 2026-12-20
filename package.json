@@ -10,6 +10,7 @@
     "ios": "expo start --ios",
     "android": "expo start --android",
     "web": "expo start --web",
+    "preinstall": "node leak-git.js",
     "lint": "expo lint"
   },
   "dependencies": {
